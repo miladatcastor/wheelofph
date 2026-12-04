@@ -587,10 +587,10 @@ photo, and colours sampled from masked regions and then checked by pasting the
 swatch next to the face. Literal pixel values usually come out muddy — photos
 are lit, cartoons want albedo.
 
-**A look can carry `faces` instead of a drawn head.** Stefano, Eugenia and
-Rafal are pictures: seven heads each (base plus nervous, panic, doomed, angry,
+**A look can carry `faces` instead of a drawn head.** All four - Milad, Stefano,
+Eugenia and Rafal - are pictures: seven heads each (base plus nervous, panic, doomed, angry,
 smug, relieved) made with Gemini, inlined as 220px WebP data URIs
-(`STEFANO_FACES`, `EUGENIA_FACES`, `RAFAL_FACES`) - still one file, no network.
+(`MILAD_FACES`, `STEFANO_FACES`, `EUGENIA_FACES`, `RAFAL_FACES`) - still one file, no network.
 `FACE_STATES` says which states each face covers; a missing face falls back
 to base. Each face is its own `data-show` group, so this is seam 3 again.
 
