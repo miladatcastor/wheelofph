@@ -1931,13 +1931,20 @@ body{
      perfectly plausible. flapAudit() checks the pivot is at the base and
      that flapAngle() pushes, releases and settles.
   ------------------------------------------------------------------ */
+  /* Soft on purpose. The first version was a bright 2.6kHz crack at 0.45
+     that hit full volume instantly, once per divider - read as aggressive
+     and, at launch speed, as a machine gun. Now it is a darker, quieter
+     tick with a few ms of attack, and never more than one per `minGapMs`:
+     the flap still answers every line, the ear only gets a rhythm. */
   var TICK = {
-    band:    2600,   /* Hz - where the noise burst sits */
-    q:       1.2,
-    burstMs: 22,     /* how long the burst rings */
-    knockHz: 190,    /* the low body under it */
-    knockMs: 40,
-    gain:    0.45
+    band:     1500,  /* Hz - where the noise burst sits */
+    q:        0.8,
+    burstMs:  14,    /* how long the burst rings */
+    knockHz:  150,   /* the low body under it */
+    knockMs:  28,
+    gain:     0.16,
+    attackMs: 3,     /* fade in, so it ticks rather than cracks */
+    minGapMs: 70     /* at most ~14 a second, however fast the wheel */
   };
   /* `push` is in degrees OF WHEEL TRAVEL, not a fraction of a slice: a line
      bends the flap over the same few degrees whether there are two names
@@ -1955,7 +1962,7 @@ body{
     hz:   9       /* how fast it wobbles on the way */
   };
   var flap = document.querySelector('.pointer .flap');
-  var audio = null, noise = null, tickOut = null;
+  var audio = null, noise = null, tickOut = null, lastTickAt = -1;
   var rimLive = 0, rimAt = 0, rimEdge = 0, rimN = 0, rimRot = 0;
   var rimDir = 1, flapDir = 1, released = -1e9, springAmp = 0, bend = 0;
 
@@ -2006,20 +2013,23 @@ body{
     band.frequency.value = TICK.band * vary;
     band.Q.value = TICK.q;
     var env = ctx.createGain();
-    env.gain.setValueAtTime(TICK.gain, at);
-    env.gain.exponentialRampToValueAtTime(0.001, at + burst);
+    var attack = TICK.attackMs/1000;
+    env.gain.setValueAtTime(0.0001, at);
+    env.gain.linearRampToValueAtTime(TICK.gain, at + attack);
+    env.gain.exponentialRampToValueAtTime(0.001, at + attack + burst);
     src.connect(band); band.connect(env); env.connect(dest);
-    src.start(at); src.stop(at + burst + 0.01);
+    src.start(at); src.stop(at + attack + burst + 0.01);
 
     var osc = ctx.createOscillator();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(TICK.knockHz * vary, at);
     osc.frequency.exponentialRampToValueAtTime(TICK.knockHz * vary * 0.6, at + knock);
     var body = ctx.createGain();
-    body.gain.setValueAtTime(TICK.gain * 0.6, at);
-    body.gain.exponentialRampToValueAtTime(0.001, at + knock);
+    body.gain.setValueAtTime(0.0001, at);
+    body.gain.linearRampToValueAtTime(TICK.gain * 0.6, at + attack);
+    body.gain.exponentialRampToValueAtTime(0.001, at + attack + knock);
     osc.connect(body); body.connect(dest);
-    osc.start(at); osc.stop(at + knock + 0.01);
+    osc.start(at); osc.stop(at + attack + knock + 0.01);
   }
 
   /* Dividers sit half a slice off the character centres, so this steps by
@@ -2084,11 +2094,12 @@ body{
 
     if(crossed){
       springAmp = flapDir * FLAP.max; released = now;
-      if(audio && !wheel.classList.contains('resting')){
-        var at = audio.currentTime, dest = tickDest(audio);
-        /* several in one frame - the launch, or many names - are spread over
-           the coming frame rather than piled onto one instant */
-        for(var k=0;k<crossed;k++) click(audio, dest, at + k * 0.016 / crossed);
+      /* at most one tick per minGapMs: the flap still answers every line,
+         but a fast wheel ticks in a rhythm instead of a rattle */
+      if(audio && !wheel.classList.contains('resting')
+         && audio.currentTime - lastTickAt >= TICK.minGapMs/1000){
+        lastTickAt = audio.currentTime;
+        click(audio, tickDest(audio), audio.currentTime);
       }
     }
 
@@ -3456,7 +3467,13 @@ body{
         var ctx = audioCtx();
         if(!ctx) return;
         var dest = tickDest(ctx), t = ctx.currentTime + 0.05, gap = 0.005;
-        while(gap < 0.9){ click(ctx, dest, t); t += gap; gap *= 1.12; }
+        /* lines pass every `gap`, but the wheel ticks at most once per
+           minGapMs - play what it plays, not every line */
+        var last = -1;
+        while(gap < 0.9){
+          if(t - last >= TICK.minGapMs/1000){ click(ctx, dest, t); last = t; }
+          t += gap; gap *= 1.12;
+        }
       });
       line.appendChild(b);
     });

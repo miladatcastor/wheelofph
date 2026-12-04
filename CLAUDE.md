@@ -437,6 +437,14 @@ something, which on load nobody has. There is no mute for the same reason
 there are no switches - it lasts the few seconds of a spin the user just
 asked for, and the tab's own mute covers the rest.
 
+**It was too much and too aggressive, and was softened on request**: the
+first click was a bright 2.6kHz crack at gain 0.45 hitting full volume
+instantly, once per divider - a machine gun at launch speed. Now it is a
+darker, quieter tick (1.5kHz, 0.16) with a 3ms attack, and the live loop
+plays at most one per `TICK.minGapMs` (70ms). The flap still answers every
+line; only the sound is thinned. The ?inspect Play button applies the same
+gap, so it plays what the wheel plays.
+
 The click is synthesised (`click()`: a few ms of band-passed noise over a
 short low knock), so the file stays one file with no assets and the sound is
 the handful of numbers in `TICK`. A recorded sample would sound better and
