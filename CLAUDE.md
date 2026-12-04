@@ -235,6 +235,47 @@ speed up and fall off the chin. Each drop is a placement group with an
 animated child, as everywhere else in this file. Shake a picture face only briefly or
 gently, and never cover it.
 
+**Arms go behind the torso unless they cross the body.** Every arm is a
+round-capped tube starting at the shoulder, and laid on top of the torso its
+cap and outline showed inside the body at the joint - a sausage stuck on,
+not an arm. So the markup has two arm layers: arms that hang, reach out or
+go up are drawn before the torso and come out from behind the shoulder
+edge; only arms that cross the body or the face (smug, the belly
+clutch, hand to mouth, the facepalm palm, the brow wipe) are drawn after the
+head. The shove is the exception that proves it: drawn with the far
+arm crossing the chest in front, its shoulder end made a lump on the shirt
+and the arms read as a knot, so both shove arms are behind the body and come
+out of the pushing side, parallel - the front-view way to draw a push. A
+pose that mixes the two is split between the layers, and a hand
+that has to sit on the body (hands on hips, doomed hands on the cheeks) is
+drawn in front while its arm stays behind. Clipping a torso patch over the
+joint was tried first and is wrong: the arm runs down inside the torso edge,
+so the clip left a hard step like a cap sleeve. When adding a pose, decide
+which layer each arm belongs to, and check the shoulder at large size.
+
+**Moving an arm between layers changes what its animation does.** Four
+things broke only mid-animation, never in the resting frame, after arms went
+behind the body: the shove slid the whole arm pair sideways (off the
+shoulder) - it now pulls in and thrusts out by scaleX about the pushing
+shoulder; the facepalm swept up across the chest, which left the palm
+floating by the chin with its arm hidden behind the face - it now sweeps in
+from outside the head; Derk's far walking arm hung straight down inside the
+body outline, so its hand vanished mid-swing - it is angled out; and the
+relieved/facepalm arms, split so the arm is behind and the hand in front,
+each carry an invisible copy of the other half so both animated groups have
+the same box and pivot together.
+
+**Review every state at several points of its animation, not the resting
+frame.** A throwaway capture page does it: one iframe of `index.html?design`
+per state, the person and pose picked through the editor's own selects, then
+every `getAnimations()` entry paused at `delay + f * duration`. Serve it next
+to index.html, render it with headless Chrome (`--headless=new
+--screenshot --window-size=2860,1580 --virtual-time-budget=10000`, its own
+`--user-data-dir`) for f = 0, .25, .45, .7, 1, and look at every sheet. Small independent reviewers (one per person)
+caught the hidden walking hand and the floating palm; check each thing they
+flag in a full-resolution crop before acting, because about half of what
+they flag is the intended pose.
+
 When a gesture needs to be legible at 90px, change the whole silhouette. A
 swinging limb is not enough — the kick was replaced by a jump because a leg is
 small, low, and half-hidden by the torso.
@@ -493,7 +534,10 @@ His name is Derk, and it is on a clip-on name tag on his shirt. The tag is
 `look.badge`, resolved through `%BADGE%` like every other feature - reaching
 for `BADGE` directly from `CHAR_MARKUP` would emit a silent `undefined`,
 because that string is built before the constant exists. Nobody else has one,
-and giving anyone one is a single line of look data. `fitBadge()` squeezes a
+and giving anyone one is a single line of look data. The tag text is a
+fixed dark ink, never `var(--ink)`: the tag is always white, and in the dark
+theme `--ink` turns near-white, which printed white on white - invisible on
+a dark-mode screen and fine on a light one. `fitBadge()` squeezes a
 name too long for the tag rather than resizing it, so the badge keeps its shape
 whoever wears it; the squeeze is meant to be the exception, so the box is sized
 so that ordinary names clear it untouched. It measures as rendered, which means
@@ -509,6 +553,17 @@ He reuses the character rig wholesale. `buildCeo()` calls the same
 groups (`walk`, `decree`) and his face comes out of the same `HAIR` / `BEARD` /
 `GLASSES` tables - `tousled` and `shades` were added for him and are available
 to anyone. `lookVars()` is shared with `render()` for the same reason.
+
+**He is a picture head now too** (`DERK_FACES`), drawn from a photo in the
+same cute style, and without the sunglasses - the photo has none. He has
+two faces, not seven: `base` (front-on, for the verdict line) and `turn`
+(three-quarters to the right, for `walk` and `decree`), because he only ever
+looks where he is going, at whoever he condemns, and then at you.
+`FACE_STATES.turn` covers that, and a look with no turned face falls back
+to base. `DERK_FACES` is defined above `CEO_LOOK` - below it, the look would
+read `undefined`. The notes that follow describe his drawn head (shades,
+the sliding face-turn), which is still the rig underneath and is what any
+look without `faces` gets.
 
 Two things about him are worth not relearning:
 
@@ -539,6 +594,18 @@ Two things about him are worth not relearning:
   behind the torso, so the stride is nearly invisible; what sells it is the
   horizontal travel, the arm swing and the body bob. Same lesson as the kick
   that became a jump.
+- **But the travel has to roughly match the feet, or he skates.** He used to
+  start half a window off-stage and cover ~1000px in 1.6s on an ease-out, on
+  legs good for ~110px/s: 6-14x faster than his feet, fastest mid-stride,
+  then snapping into the point. Now `ceoWalk()` starts him just past the
+  stage edge (`--ceo-off`, measured when he appears) and sets the walk's
+  length from the distance at `CEO_PACE` of his own width a second; the
+  stride is 4.5 steps/s at 30deg with a forward lean, and the curve holds a
+  near-constant pace (peak 1.14x average) before slowing to a stop.
+  Measured on the real walk he moves ~1.5x what his stride covers - a brisk
+  cartoon stride, not a skate. `decreeLean` opens with a squash as the feet
+  plant, and the jab waits 130ms for it. To watch it, force `pick = 'ceo'`
+  in the outcome roll, then put it back.
 
 His walk-in is a CSS transition on the container and his durations are read
 back off the stylesheet (`transMs()`, and `animMs()` now takes a host so it can
