@@ -587,6 +587,23 @@ photo, and colours sampled from masked regions and then checked by pasting the
 swatch next to the face. Literal pixel values usually come out muddy — photos
 are lit, cartoons want albedo.
 
+**A look can carry `faces` instead of a drawn head** - Stefano's are seven
+cartoons of him made with Gemini (base plus nervous, panic, doomed, angry,
+smug, relieved), all generated from one reference so they share style and
+framing, keyed off a green background with ONE shared crop so his head does
+not jump between states, and inlined as 220px WebP data URIs
+(`STEFANO_FACES`) - still one file, no network. `FACE_STATES` says which
+states each face covers; a missing face falls back to base. Each face is its
+own `data-show` group, so this is seam 3 again, no JS branching. It hides the
+whole drawn head and the doomed X eyes (the picture draws its own horror). It
+is NOT the old photo-head path that was removed with the uploader: it is look
+data like any other. It sits inside `head-shape`, so `charMarkup()` divides
+its size by the look's head scale - and it needs
+`preserveAspectRatio="none"`, because the default letterboxes the picture
+into the pre-stretch box and the face comes out at 0.66 instead of 0.96. The
+box measured right while the face was visibly stretched; measure the drawn
+picture, not its box.
+
 Speech bubbles size themselves to their line. The box was a fixed 34 units
 wide and longer lines ran under the border; `fitBubble()` measures the text as
 rendered and rebuilds the box around it, so any wording added to `SAY` works
