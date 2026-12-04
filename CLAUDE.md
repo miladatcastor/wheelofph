@@ -587,22 +587,53 @@ photo, and colours sampled from masked regions and then checked by pasting the
 swatch next to the face. Literal pixel values usually come out muddy — photos
 are lit, cartoons want albedo.
 
-**A look can carry `faces` instead of a drawn head** - Stefano's are seven
-cartoons of him made with Gemini (base plus nervous, panic, doomed, angry,
-smug, relieved), all generated from one reference so they share style and
-framing, keyed off a green background with ONE shared crop so his head does
-not jump between states, and inlined as 220px WebP data URIs
-(`STEFANO_FACES`) - still one file, no network. `FACE_STATES` says which
-states each face covers; a missing face falls back to base. Each face is its
-own `data-show` group, so this is seam 3 again, no JS branching. It hides the
-whole drawn head and the doomed X eyes (the picture draws its own horror). It
-is NOT the old photo-head path that was removed with the uploader: it is look
-data like any other. It sits inside `head-shape`, so `charMarkup()` divides
-its size by the look's head scale - and it needs
-`preserveAspectRatio="none"`, because the default letterboxes the picture
-into the pre-stretch box and the face comes out at 0.66 instead of 0.96. The
-box measured right while the face was visibly stretched; measure the drawn
-picture, not its box.
+**A look can carry `faces` instead of a drawn head.** Stefano, Eugenia and
+Rafal are pictures: seven heads each (base plus nervous, panic, doomed, angry,
+smug, relieved) made with Gemini, inlined as 220px WebP data URIs
+(`STEFANO_FACES`, `EUGENIA_FACES`, `RAFAL_FACES`) - still one file, no network.
+`FACE_STATES` says which states each face covers; a missing face falls back
+to base. Each face is its own `data-show` group, so this is seam 3 again.
+
+The style is a deliberate choice, made after a first round that did not
+work: detailed caricatures (wrinkles, nose shading, fine linework) on these
+bean bodies read as a photo-booth head stuck on a toy, and the scared faces
+came out grim instead of funny. What works is a cute sticker style - thick
+outline, flat colour, big glossy eyes, rosy cheeks, bold hair shapes - with
+the person's likeness carried by face shape, hair, eye colour and one or two
+signature features. Each person's base came from the photo plus an existing
+cute head as the style reference; every expression came from that base.
+
+**Size them by head height, not by measured face width.** An automatic
+face-width measure was tried and disagreed with itself by 50%: Stefano's
+ears count as skin, Eugenia's light hair does too. `faceW` is set so the
+top-of-head-to-chin height matches across characters (about 30 units, the
+size of a drawn head), which is what reads as "the same size" on the wheel.
+At the old caricature size (38 units) they were bobbleheads.
+
+`faceW` is the picture's width in wheel units, `faceAspect` its height over
+width, `faceChin` how far down it the chin sits - for hair that hangs below
+the chin it is the chin, not the picture's bottom edge, that lands on the
+neck. Rafal's braid hangs below his beard, so his chin is where the outline
+narrows into the braid - the neck meets the beard, the braid falls over the
+shirt. `faceHairBack` keeps the drawn long hair falling behind the body,
+recoloured to the picture's hair. The picture sits inside `head-shape`, so
+`charMarkup()` divides its size by the look's head scale, and it needs
+`preserveAspectRatio="none"`: the default letterboxes it into the pre-stretch
+box and the face comes out at 0.66 of its width while the box measures right.
+
+It hides the drawn head and the doomed X eyes - the X eyes by emptying their
+`data-show`, NOT with `display="none"`: the state rule sets `display` on
+every `[data-show~=doomed]`, a stylesheet beats a presentation attribute,
+and the attribute version left X eyes drawn over both faces silently. It is
+NOT the old photo-head path that was removed with the uploader: it is look
+data like any other.
+
+Making them: **Gemini gives one picture per chat** and then errors ("I
+encountered an error", or an empty reply), so start a new chat per face and
+upload the base each time. Ask for a solid #00FF00 background and key it out
+with one shared crop across the set, so the head does not jump between
+states. The download is slow - leave the page too soon and the file never
+lands, so check the Downloads folder count after every batch.
 
 Speech bubbles size themselves to their line. The box was a fixed 34 units
 wide and longer lines ran under the border; `fitBubble()` measures the text as
