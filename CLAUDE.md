@@ -223,6 +223,18 @@ lower. Keep looping animations at or below ~5Hz. Two were above it and aliased
 into noise when captured; the fix was lower frequency with larger amplitude,
 which reads *better* at small size, not worse.
 
+Picture faces changed what "fast" costs. Doomed used to quake the whole
+body at 5Hz with the hands over the eyes; on a face of dots that was fine,
+on a picture face it smeared the best drawing in the set into a blur and
+hid it. It is a 1.5Hz sob now (`sob`: heave, sag, a degree of tilt) with the
+hands on the cheeks framing the face. Real tears run over the
+painted ones: `look.tears` is the inner eye corner as a fraction of the
+picture, and three drops per eye (`tearL`/`tearR`, mirrored keyframes
+because the audit probe only carries `--dir`) well up, creep down the cheek,
+speed up and fall off the chin. Each drop is a placement group with an
+animated child, as everywhere else in this file. Shake a picture face only briefly or
+gently, and never cover it.
+
 When a gesture needs to be legible at 90px, change the whole silhouette. A
 swinging limb is not enough — the kick was replaced by a jump because a leg is
 small, low, and half-hidden by the torso.
@@ -615,13 +627,28 @@ width, `faceChin` how far down it the chin sits - for hair that hangs below
 the chin it is the chin, not the picture's bottom edge, that lands on the
 neck. Rafal's braid hangs below his beard, so his chin is where the outline
 narrows into the braid - the neck meets the beard, the braid falls over the
-shirt. `faceHairBack` keeps the drawn long hair falling behind the body,
-recoloured to the picture's hair. The picture sits inside `head-shape`, so
+shirt. (`faceHairBack` still exists to keep the drawn long hair behind the
+body, but see below - nobody uses it.) The picture sits inside `head-shape`, so
 `charMarkup()` divides its size by the look's head scale, and it needs
 `preserveAspectRatio="none"`: the default letterboxes it into the pre-stretch
 box and the face comes out at 0.66 of its width while the box measures right.
 
-It hides the drawn head and the doomed X eyes - the X eyes by emptying their
+A picture head pivots at its jaw: `--head-pivot` is set from `faceChin`,
+because the `.head` sway and shake pivot at a percentage of the head's box,
+and Rafal's braid ran that box four units below his chin - his head swung
+about the braid and slid off his neck.
+
+**No `collar` on a picture character, and no `faceHairBack` either.** Both
+were left over from the drawn looks and both broke the join: `COLLAR` is a
+band the full width of the shoulders, so under a picture head it drew a
+second shoulder line just below the real one (Rafal and Eugenia looked
+double-shouldered), and the drawn long hair stuck out behind Eugenia's body
+at a different width from the hair in her picture. Review a change to these
+on every person in every state at large size - a 4 x 18 grid - not one
+character in one pose.
+
+It hides the drawn head, the drawn sweat drop (the pictures draw their own)
+and the doomed X eyes - the X eyes by emptying their
 `data-show`, NOT with `display="none"`: the state rule sets `display` on
 every `[data-show~=doomed]`, a stylesheet beats a presentation attribute,
 and the attribute version left X eyes drawn over both faces silently. It is
