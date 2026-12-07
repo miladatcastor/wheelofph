@@ -737,6 +737,17 @@ with one shared crop across the set, so the head does not jump between
 states. The download is slow - leave the page too soon and the file never
 lands, so check the Downloads folder count after every batch.
 
+**A look can have a pet** (`pet:'cat'` - Eugenia's orange cat). It is
+drawn in the house style (`CAT`), not generated: a walk needs consistent
+leg frames, which a picture generator cannot give. It laps its owner every
+12s, in front of the feet left to right (`%PETFRONT%`, after body-all) and
+behind them right to left (`%PETBACK%`, first in the orbit, smaller and
+further up the ground), outside body-all so it never leans or shakes with
+its owner's reaction. Legs move in diagonal pairs, the way a cat walks, and
+the pace is the stride's (about 7 units a second) so it does not skate.
+Slivers of tail peeking past the feet while it is behind are correct
+occlusion, not a bug.
+
 Speech bubbles size themselves to their line. The box was a fixed 34 units
 wide and longer lines ran under the border; `fitBubble()` measures the text as
 rendered and rebuilds the box around it, so any wording added to `SAY` works

@@ -315,6 +315,29 @@ body{
   62%{transform:translate(1px,8px) scale(1,1.1);opacity:1}
   100%{transform:translate(1.6px,22px) scale(.8,1.3);opacity:0}
 }
+/* The cat. One lap is 12s: across the front left to right, round her side,
+   back behind her right to left. The pace is the stride's: legs swing 16deg
+   on 3.2-unit legs at 2 cycles a second, which carries a cat about 7 units
+   a second, and each 40-unit pass takes 5.8s of the 12. Under the ~5Hz a
+   shared tab can carry. */
+@keyframes petFront{
+  0%{transform:translateX(-20px);opacity:1}
+  48%{transform:translateX(20px);opacity:1}
+  48.5%{transform:translateX(20px);opacity:0}
+  99.5%{transform:translateX(-20px);opacity:0}
+  100%{transform:translateX(-20px);opacity:1}
+}
+@keyframes petBack{
+  0%,48%{transform:translateX(20px);opacity:0}
+  48.5%{transform:translateX(20px);opacity:1}
+  99.5%{transform:translateX(-20px);opacity:1}
+  100%{transform:translateX(-20px);opacity:0}
+}
+@keyframes catLegA{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}
+@keyframes catLegB{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
+@keyframes catBob{0%,100%{transform:translateY(0px)}50%{transform:translateY(-.35px)}}
+@keyframes catTail{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes catNod{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 @keyframes sob{
   0%,100%{transform:translateY(0) rotate(-1deg)}
   45%{transform:translateY(1.8px) rotate(1deg) scaleY(.97)}
@@ -435,6 +458,25 @@ body{
   transform-origin:50% var(--head-pivot,92%);
   animation:shakeh .22s ease-in-out infinite;   /* 4.5Hz: survives 30fps capture */
 }
+.char .pet-front{animation:petFront 12s linear infinite}
+.char .pet-back{animation:petBack 12s linear infinite}
+.char .cat-leg{transform-box:fill-box;transform-origin:50% 0%}
+.char .leg-a{animation:catLegA .5s ease-in-out infinite}
+.char .leg-b{animation:catLegB .5s ease-in-out infinite}
+.char .cat-bob{animation:catBob .25s ease-in-out infinite}
+.char .cat-tail{transform-box:fill-box;transform-origin:100% 100%;animation:catTail 1.6s ease-in-out infinite}
+.char .cat-head{transform-box:fill-box;transform-origin:20% 85%;animation:catNod .5s ease-in-out infinite}
+.char .cat-fur{fill:#f2913a;stroke:var(--stroke);stroke-width:.8;stroke-linejoin:round}
+.char .cat-cream{fill:#fff1dc}
+.char .cat-shadow{fill:rgba(0,0,0,.18)}
+.char .cat-stripe{fill:none;stroke:#c4621f;stroke-width:.75;stroke-linecap:round}
+.char .cat-ear-in{fill:#f6b3a0}
+.char .cat-eye{fill:#1d1b22}
+.char .cat-nose{fill:#e5737c}
+.char .cat-whisk{fill:none;stroke:#1d1b22;stroke-width:.25;stroke-linecap:round}
+.char .cat-limb-o{fill:none;stroke:var(--stroke);stroke-width:2.5;stroke-linecap:round}
+.char .cat-limb{fill:none;stroke:#f2913a;stroke-width:1.6;stroke-linecap:round}
+.char .cat-far .cat-limb{stroke:#d4732a}
 .char .tear{transform-box:fill-box;transform-origin:50% 0;opacity:0}
 .char .tear path{fill:#8fd4ff;stroke:var(--stroke);stroke-width:.5}
 .char .tear circle{fill:#fff}
@@ -868,7 +910,7 @@ body{
     'Eugenia':{ skin:'#fec8b0', hair:'#cb9749', top:'#f2f4f7',
                 lip:'#9c4f5c', freckles:true,
                 hairStyle:'long', head:{ rx:11.5, ry:17 },
-                faces:EUGENIA_FACES, faceW:27.0, faceAspect:1.1214, faceChin:0.959, tears:[0.34, 0.52] },
+                pet:'cat', faces:EUGENIA_FACES, faceW:27.0, faceAspect:1.1214, faceChin:0.959, tears:[0.34, 0.52] },
     'Rafal':  { skin:'#fdb698', beard:'#472f22', top:'#6a8fa6',
                 hairStyle:'bald', beardStyle:'full', head:{ rx:12.4, ry:15.9 },
                 faces:RAFAL_FACES, faceW:30.5, faceAspect:1.2407, faceChin:0.812, tears:[0.34, 0.40] },
@@ -924,6 +966,37 @@ body{
   function foot(x,y){
     return '<circle class="hand" cx="'+x+'" cy="'+y+'" r="3.6"/>';
   }
+  /* An orange cat, side-on and facing right with its paws on y=0. Legs go
+     in diagonal pairs (near-front with far-back, near-back with far-front),
+     the way a cat actually walks; far legs are drawn behind the body in a
+     darker shade. Every animated group is a child of a static one, never
+     carrying a transform attribute itself. */
+  function catLeg(x, cls){
+    var d = 'M' + x + ',-3.4 V-0.5';
+    return '<g class="cat-leg ' + cls + '"><path class="cat-limb-o" d="' + d + '"/>'
+         + '<path class="cat-limb" d="' + d + '"/></g>';
+  }
+  var CAT =
+      '<ellipse class="cat-shadow" cx=".5" cy="-.1" rx="7.5" ry="1.1"/>'
+    + '<g class="cat-bob">'
+    + '<g class="cat-far">' + catLeg(-4, 'leg-a') + catLeg(4, 'leg-b') + '</g>'
+    + '<g class="cat-tail"><path class="cat-limb-o" d="M-6,-4.6 C-9.5,-5.5 -10.5,-10 -8,-12.5"/>'
+      + '<path class="cat-limb" d="M-6,-4.6 C-9.5,-5.5 -10.5,-10 -8,-12.5"/></g>'
+    + '<ellipse class="cat-fur" cx="0" cy="-4.6" rx="6.6" ry="3.1"/>'
+    + '<path class="cat-stripe" d="M-3.6,-7.5 q.7,1.4 1.7,1.7 M-1,-7.7 q.7,1.5 1.6,1.8 M1.6,-7.6 q.6,1.3 1.5,1.6"/>'
+    + '<ellipse class="cat-cream" cx="4.1" cy="-3.3" rx="2.1" ry="1.5"/>'
+    + '<g class="cat-head">'
+      + '<path class="cat-fur" d="M4.3,-9.4 L4.8,-12.7 L6.8,-10.4 Z M7.4,-10.6 L9.4,-12.9 L9.8,-9.7 Z"/>'
+      + '<circle class="cat-fur" cx="6.9" cy="-7.7" r="3.1"/>'
+      + '<path class="cat-ear-in" d="M5,-10.2 L5.2,-11.8 L6.2,-10.6 Z M8.2,-10.7 L9.2,-11.9 L9.3,-10.3 Z"/>'
+      + '<ellipse class="cat-cream" cx="8.7" cy="-6.7" rx="1.5" ry="1.05"/>'
+      + '<ellipse class="cat-eye" cx="8.05" cy="-8.2" rx=".48" ry=".7"/>'
+      + '<path class="cat-nose" d="M9.6,-7.5 l.75,.05 l-.38,.5 Z"/>'
+      + '<path class="cat-whisk" d="M9.4,-6.6 l2.1,-.5 M9.4,-6.2 l2.2,.3"/>'
+    + '</g>'
+    + catLeg(-2.8, 'leg-b') + catLeg(4.9, 'leg-a')
+    + '</g>';
+
   /* drawn for its geometry only - keeps an animated group's box the same as
      its other half's, so the two pivot together */
   function hidden(svg){ return '<g visibility="hidden">' + svg + '</g>'; }
@@ -940,6 +1013,7 @@ body{
 
   var CHAR_MARKUP =
     '<g class="orbit">'
+    + '%PETBACK%'
     + '<g class="body-all">'
     + '<ellipse class="shadow" cx="0" cy="23.5" rx="12" ry="3"/>'
     + '<g data-show="stomp"><g class="thud">'
@@ -1266,6 +1340,11 @@ body{
     + '</g>'
 
     + '</g>'
+
+    /* a pet walking round its owner: in front of the feet one way, behind
+       them the other. Outside body-all, so it does not lean or shake with
+       its owner's reaction. */
+    + '%PETFRONT%'
 
     /* Outside body-all on purpose: that group carries the doomed shake, the
        shove lean and the slump, and a shaking speech bubble cannot be read. */
@@ -1674,6 +1753,16 @@ body{
       })
       /* emptied rather than display="none": the state rule sets display on
          any [data-show~=doomed], and a stylesheet beats an attribute */
+      .replace('%PETBACK%',  function(){
+        if(look.pet !== 'cat') return '';
+        /* behind the feet, walking back the other way: further up the
+           ground, a touch smaller, flipped to face left */
+        return '<g class="pet pet-back"><g transform="translate(0,21.6) scale(-.9,.9)">' + CAT + '</g></g>';
+      })
+      .replace('%PETFRONT%', function(){
+        if(look.pet !== 'cat') return '';
+        return '<g class="pet pet-front"><g transform="translate(0,25)">' + CAT + '</g></g>';
+      })
       .replace('%SWEAT%',    function(){ return look.faces ? '' : 'nervous'; })
       .replace('%XEYES%',    function(){ return look.faces ? '' : 'doomed'; })
       .replace('%HAIRBACK%', function(){
